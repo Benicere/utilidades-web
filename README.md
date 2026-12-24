@@ -1,17 +1,12 @@
-# Utilidades — small everyday tools in one static web app
+# Utilidades · 17 browser tools
 
-> **Status:** in production · Reviewed: 04/12/2026 · 🇪🇸 [Español](README.es.md)
->
-> **Live demo:** https://utilidades-theta.vercel.app
+[Open the toolbox](https://utilidades-theta.vercel.app) · [Español](README.es.md) · [![CI](https://github.com/Benicere/utilidades-web/actions/workflows/ci.yml/badge.svg)](https://github.com/Benicere/utilidades-web/actions/workflows/ci.yml)
 
-## What it is
+Which pack is cheaper per kilo? How much does everyone owe after dinner?
+Press **/** on the home page and type **precio** or **cuenta** to jump to a calculator.
+The interface is in Spanish. Next.js prerenders each tool as a static page.
 
-A collection of small, single-purpose tools for everyday chores: splitting a bill, checking which
-package is cheaper per kilo, converting units, timing laps, picking a random winner. The interface
-is in Spanish (Argentina), its audience.
-
-Every tool is a self-contained page that runs entirely in the browser: no backend, no database, no
-UI libraries. The whole site is prerendered as static pages and deployed on Vercel.
+[![Search and the first six tools in the catalog](docs/tools.png)](https://utilidades-theta.vercel.app)
 
 ## Tools
 
@@ -29,7 +24,7 @@ Most tools can also send their result to a Telegram chat (see [How it works](#ho
 
 ## Quick start
 
-Requires Node.js 20+.
+Requires Node.js 22.18+.
 
 ```bash
 npm ci
@@ -38,10 +33,13 @@ npm run dev        # http://localhost:3000
 
 ## Checks
 
-There is no automated test suite (manual checklist in [docs/RULES.md](docs/RULES.md) §7–8).
-Before every commit:
+The [password generator](app/generador-contrasenas/password.ts) calls Web Crypto on demand,
+discards bytes that would bias character selection and reports a failure if randomness is unavailable.
+Tests cover those cases, alphabet choices and length bounds. The remaining UI has a
+[manual checklist](docs/RULES.md).
 
 ```bash
+npm test
 npx tsc --noEmit   # types
 npm run lint       # zero errors, zero warnings
 npm run build      # every route must stay static (○)

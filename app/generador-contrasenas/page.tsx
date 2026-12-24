@@ -3,32 +3,10 @@
 // Generador de Contraseñas: crea contraseñas personalizables y seguras
 // Opciones: minúsculas, mayúsculas, números, símbolos; longitud 8-64 caracteres
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ThemeToggle } from "../components/ThemeToggle";
-
-const charsets = {
-  lowercase: "abcdefghijklmnopqrstuvwxyz",
-  uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-  numbers: "0123456789",
-  symbols: "!@#$%^&*()_+-=[]{}|;:,.<>?",
-};
-
-function generatePassword(length: number, options: Record<keyof typeof charsets, boolean>): string {
-  let chars = "";
-  if (options.lowercase) chars += charsets.lowercase;
-  if (options.uppercase) chars += charsets.uppercase;
-  if (options.numbers) chars += charsets.numbers;
-  if (options.symbols) chars += charsets.symbols;
-
-  if (chars === "") return "";
-
-  let password = "";
-  for (let i = 0; i < length; i++) {
-    password += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return password;
-}
+import { generatePassword } from "./password";
 
 export default function GeneradorContrasenas() {
   const [length, setLength] = useState(16);
@@ -38,33 +16,37 @@ export default function GeneradorContrasenas() {
     numbers: true,
     symbols: true,
   });
-  // La contrasena se deriva de (longitud, opciones, seed). Cambiar cualquiera de
-  // los tres genera una nueva: "Generar" solo mueve el seed.
-  const [seed, setSeed] = useState(0);
+  const [password, setPassword] = useState("");
   const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
 
-  const password = useMemo(
-    () => generatePassword(length, options),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- seed fuerza una nueva tirada
-    [length, options, seed],
-  );
-
-  const generate = () => {
-    setSeed((s) => s + 1);
+  function generate(size = length, groups = options) {
     setCopied(false);
-  };
+    setError("");
+    try {
+      setPassword(generatePassword(size, groups));
+    } catch {
+      setPassword("");
+      setError("No se pudo generar una contraseña segura en este navegador.");
+    }
+  }
 
-  const copy = () => {
-    navigator.clipboard.writeText(password);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(password);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError("Seleccioná la contraseña y copiala manualmente.");
+    }
+  }
 
   const toggle = (key: keyof typeof options) => {
     const newOptions = { ...options, [key]: !options[key] };
     const hasAtLeastOne = Object.values(newOptions).some((v) => v);
     if (hasAtLeastOne) {
       setOptions(newOptions);
+      if (password) generate(length, newOptions);
     }
   };
 
@@ -112,7 +94,11 @@ export default function GeneradorContrasenas() {
               min="8"
               max="64"
               value={length}
-              onChange={(e) => setLength(parseInt(e.target.value))}
+              onChange={(e) => {
+                const size = e.target.valueAsNumber;
+                setLength(size);
+                if (password) generate(size);
+              }}
               className="w-full h-2 rounded-lg bg-gray-200 dark:bg-gray-700 appearance-none cursor-pointer accent-purple-600"
             />
           </div>
@@ -136,6 +122,7 @@ export default function GeneradorContrasenas() {
             ))}
           </div>
 
+          {error && <p role="alert">{error}</p>}
           {password && (
             <div className="mb-6 p-6 rounded-2xl bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-500/10 dark:to-indigo-500/10 border border-purple-200 dark:border-purple-500/30 text-center">
               <p className="text-xs font-medium text-purple-700 dark:text-purple-300 mb-3">
@@ -158,7 +145,7 @@ export default function GeneradorContrasenas() {
           )}
 
           <button
-            onClick={generate}
+            onClick={() => generate()}
             className="w-full py-3.5 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold transition-all shadow-lg shadow-purple-500/30 hover:shadow-purple-500/40 hover:-translate-y-0.5 active:translate-y-0"
           >
             Generar
@@ -166,7 +153,7 @@ export default function GeneradorContrasenas() {
         </div>
 
         <div className="mt-6 text-xs text-gray-500 dark:text-gray-500 text-center">
-          Tip: la contraseña se genera automáticamente. Usa el botón para generar una nueva.
+          Tocá Generar para crear tu contraseña en este dispositivo. Al cambiar las opciones se genera otra.
         </div>
       </main>
     </>

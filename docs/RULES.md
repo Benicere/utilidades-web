@@ -104,7 +104,8 @@ docs/                   # RULES.md (este archivo), architecture.html
 
 - **Una herramienta = un `page.tsx`.** No crear subcarpetas ni archivos extra dentro de
   `app/<herramienta>/` salvo que sea imprescindible.
-- Excepción vigente: `generador-nombres/dominio.ts` (la consulta RDAP de dominios con cola y caché;
+- Excepción para probar Web Crypto por separado en `generador-contrasenas/password.ts`.
+- Otra excepción es `generador-nombres/dominio.ts` (la consulta RDAP de dominios con cola y caché;
   separada porque es la única parte con red y se lee mejor aparte).
 
 ---
@@ -304,7 +305,7 @@ Si un valor se calcula desde una constante de módulo, subilo a módulo también
 
 ## 7. Prueba manual
 
-No hay suite de tests automáticos (excepción declarada en `CLAUDE.md`). Antes de commitear:
+Corré `npm test` para el generador de contraseñas y completá los controles manuales.
 
 1. Tema claro y tema oscuro: colores y contraste.
 2. Celular (DevTools a 375 px) y compu.

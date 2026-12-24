@@ -31,10 +31,10 @@ Next.js 16 (fijado sin `^`) + React 19 + Tailwind 4 + TypeScript. Comandos: `npx
 
 | Regla | Qué no se cumple | Motivo |
 |---|---|---|
-| 9 · tests | No hay suite automática ni CI; hay checklist manual (RULES §7–8) | Herramientas chicas de cálculo en el navegador; el costo de montar tests no se pagó todavía. Pendiente: tests de las funciones puras más usadas (split, cuotas, precio por unidad) |
+| 9 · tests | El generador de contraseñas tiene pruebas automáticas en CI. Las otras herramientas tienen controles manuales. | Pendiente ampliar la cobertura de cálculo. |
 | 7 · validar con esquema | Los bordes (exchangerate-api, RDAP, Telegram, localStorage) se validan a mano (`revive`, chequeos de `status`), sin Zod | Sin dependencias (ver §Decisiones). Pendiente: `conversor-monedas` usa `data.rates` sin chequear la forma |
 | 8 · sin `catch` vacíos | `catch {}` del script anti-flash de `layout.tsx`, `ThemeProvider` al guardar, `audio.close().catch(() => {})` del temporizador | Fallos de storage o audio sin nada útil que hacer: la app sigue en memoria. **No justificado**: `sendTelegram(...).catch(() => {})` del temporizador traga el error del aviso automático; queda como pendiente |
-| 1.2 de RULES · un archivo por herramienta | `generador-nombres/dominio.ts` | La consulta RDAP (cola + caché) es la única parte con red; aparte se lee mejor |
+| 1.2 de RULES · un archivo por herramienta | dominio.ts y password.ts | Aíslan la consulta RDAP y la generación segura para probarlas por separado. |
 | arquetipo 30 · Prettier | No hay Prettier | Formato a mano; el lint de Next alcanza por ahora |
 
 No guarda datos personales de terceros: todo queda en el `localStorage` de cada navegador.

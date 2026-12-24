@@ -1,17 +1,12 @@
-# Utilidades — herramientas chicas para el día a día, en una web estática
+# Utilidades · 17 herramientas en el navegador
 
-> **Estado:** en producción · Revisado: 04/12/2026 · 🇬🇧 [English](README.md)
->
-> **Demo:** https://utilidades-theta.vercel.app
+[Abrí las herramientas](https://utilidades-theta.vercel.app) · [English](README.md) · [![CI](https://github.com/Benicere/utilidades-web/actions/workflows/ci.yml/badge.svg)](https://github.com/Benicere/utilidades-web/actions/workflows/ci.yml)
 
-## Qué es
+¿Qué paquete conviene por kilo? ¿Cuánto le toca pagar a cada uno después de cenar?
+Apretá **/** en el inicio y escribí **precio** o **cuenta** para ir a la calculadora.
+Next.js genera una página estática para cada herramienta.
 
-Una colección de herramientas chicas, cada una para una sola cosa: dividir una cuenta, ver qué
-presentación rinde más por kilo, convertir unidades, cronometrar vueltas, sortear un ganador. La
-interfaz está en español rioplatense, que es su público.
-
-Cada herramienta es una página autónoma que corre entera en el navegador: sin backend, sin base de
-datos, sin librerías de UI. Todo el sitio se prerenderiza como páginas estáticas y se publica en Vercel.
+[![Buscador y primeras seis herramientas del catálogo](docs/tools.png)](https://utilidades-theta.vercel.app)
 
 ## Herramientas
 
@@ -29,7 +24,7 @@ La mayoría puede mandar su resultado a un chat de Telegram (ver [Cómo funciona
 
 ## Inicio rápido
 
-Requiere Node.js 20 o más.
+Requiere Node.js 22.18 o más.
 
 ```bash
 npm ci
@@ -38,10 +33,13 @@ npm run dev        # http://localhost:3000
 
 ## Chequeos
 
-No hay suite de tests automáticos (checklist manual en [docs/RULES.md](docs/RULES.md) §7–8).
-Antes de cada commit:
+El [generador de contraseñas](app/generador-contrasenas/password.ts) usa Web Crypto cuando
+tocás Generar. Descarta los bytes que favorecerían algunos caracteres y avisa si falla la fuente
+de aleatoriedad. Los tests cubren esos casos, los alfabetos y los límites de longitud.
+El resto de la interfaz tiene un [checklist manual](docs/RULES.md).
 
 ```bash
+npm test
 npx tsc --noEmit   # tipos
 npm run lint       # cero errores, cero avisos
 npm run build      # todas las rutas tienen que seguir estáticas (○)
