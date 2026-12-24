@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitectura · Utilidades</title>
+<script>
+  // Tema antes de pintar: lo guardado manda; si no hay nada, la preferencia del sistema.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("arq-utilidades-tema"); } catch (e) { console.warn("Sin localStorage:", e); }
+    if (t !== "claro" && t !== "oscuro") {
+      t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+    }
+    document.documentElement.setAttribute("data-tema", t);
+  })();
+</script>
+<style>
+  :root {
+    --bg: #fafafa; --panel: #ffffff; --border: #e5e7eb; --text: #111827; --muted: #6b7280;
+    --accent: #2563eb; --accent-soft: #eff6ff; --green: #059669; --amber: #b45309; --purple: #7c3aed;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  :root[data-tema="oscuro"] {
+    --bg: #0a0a0b; --panel: #141417; --border: #27272a; --text: #f4f4f5; --muted: #a1a1aa;
+    --accent: #60a5fa; --accent-soft: #172554; --green: #34d399; --amber: #fbbf24; --purple: #a78bfa;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 4rem 1.5rem 5rem; background: var(--bg); color: var(--text);
+    font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 2rem; margin: 0 0 .3rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.05rem; margin: 2.5rem 0 .9rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border); letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0 0 .5rem; }
+  .stamp { color: var(--muted); font-size: .8rem; font-family: var(--mono); }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.3rem; }
+  pre.tree { font-family: var(--mono); font-size: .82rem; line-height: 1.75; margin: 0; overflow-x: auto; white-space: pre; }
+  .dir { color: var(--accent); font-weight: 600; }
+  .file { color: var(--text); }
+  .note { color: var(--muted); }
+  .badge { display: inline-block; font-family: var(--mono); font-size: .68rem; padding: .05rem .4rem; border-radius: 4px; border: 1px solid var(--border); color: var(--muted); vertical-align: middle; }
+  table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+  code { font-family: var(--mono); font-size: .85em; background: var(--accent-soft); padding: .1rem .35rem; border-radius: 4px; }
+  .grid { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: .9rem 1.1rem; }
+  .card h3 { margin: 0 0 .4rem; font-size: .9rem; }
+  .card p { margin: 0; font-size: .84rem; color: var(--muted); }
+  .flow { font-family: var(--mono); font-size: .8rem; line-height: 2; margin: 0; white-space: pre-wrap; }
+  .g { color: var(--green); } .a { color: var(--amber); } .p { color: var(--purple); }
+  ul.tight { margin: .3rem 0 0; padding-left: 1.1rem; }
+  ul.tight li { margin: .25rem 0; font-size: .875rem; }
+
+  /* Selector de tema: fijo arriba a la derecha, siempre visible */
+  .tema {
+    position: fixed; top: .9rem; right: .9rem; z-index: 10; display: flex; gap: 2px; padding: 3px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 999px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.12);
+  }
+  .tema button {
+    font: 600 .8rem/1 system-ui, sans-serif; padding: .45rem .85rem; border: 0; border-radius: 999px;
+    background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .tema button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  :root[data-tema="oscuro"] .tema button[aria-pressed="true"] { color: #0a0a0b; }
+  .tema button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="tema" role="group" aria-label="Tema">
+  <button type="button" data-valor="claro">Claro</button>
+  <button type="button" data-valor="oscuro">Oscuro</button>
+</div>
+
+<div class="wrap">
+
+  <h1>Utilidades — Arquitectura</h1>
+  <p class="sub">Next.js 16 · App Router · Tailwind 4 · TypeScript · todas las rutas estáticas</p>
+  <p class="stamp">Revisado 04/12/2026 · versionado en docs/architecture.html · la lista de herramientas sale de <code>tools</code> en app/page.tsx</p>
+
+  <h2>Árbol de archivos</h2>
+  <div class="panel">
+<pre class="tree"><span class="dir">utilidades/</span>
+├── <span class="dir">app/</span>
+│   ├── <span class="dir">components/</span>            <span class="note">← lo único compartido</span>
+│   │   ├── <span class="file">ThemeProvider.tsx</span>    <span class="note">tema claro/oscuro (store propio)</span>
+│   │   ├── <span class="file">ThemeToggle.tsx</span>      <span class="note">botón del header</span>
+│   │   ├── <span class="file">StatCard.tsx</span>         <span class="note">tarjeta de número</span>
+│   │   ├── <span class="file">useStoredState.ts</span>    <span class="note">hook de localStorage</span>
+│   │   ├── <span class="file">TelegramButton.tsx</span>   <span class="note">botón + ventana "Conectar Telegram"</span>
+│   │   └── <span class="file">telegram.ts</span>          <span class="note">envío a api.telegram.org (puro + fetch)</span>
+│   │
+│   ├── <span class="dir">regla-de-3/</span>              <span class="note">┐</span>
+│   ├── <span class="dir">porcentaje/</span>              <span class="note">│</span>
+│   ├── <span class="dir">precio-por-unidad/</span>       <span class="note">│ cálculo</span>
+│   ├── <span class="dir">cuotas/</span>                  <span class="note">│</span>
+│   ├── <span class="dir">split-cuenta/</span>            <span class="note">┘</span>
+│   │
+│   ├── <span class="dir">conversor-unidades/</span>      <span class="note">┐ conversión</span>
+│   ├── <span class="dir">conversor-monedas/</span>       <span class="note">┘ (fetch de cotizaciones)</span>
+│   │
+│   ├── <span class="dir">cronometro/</span>              <span class="note">┐</span>
+│   ├── <span class="dir">temporizador/</span>            <span class="note">│</span>
+│   ├── <span class="dir">calculadora-fechas/</span>      <span class="note">│ tiempo</span>
+│   ├── <span class="dir">equivalentizador-horarios/</span> <span class="note">│</span>
+│   ├── <span class="dir">zona-horaria/</span>            <span class="note">┘</span>
+│   │
+│   ├── <span class="dir">descontador/</span>             <span class="note">┐</span>
+│   ├── <span class="dir">contador-palabras/</span>       <span class="note">│</span>
+│   ├── <span class="dir">generador-contrasenas/</span>   <span class="note">│ varios</span>
+│   ├── <span class="dir">sorteo/</span>                  <span class="note">│</span>
+│   ├── <span class="dir">generador-nombres/</span>       <span class="note">┘ + dominio.ts (consultas RDAP)</span>
+│   │        └── <span class="file">page.tsx</span>        <span class="note">cada carpeta: un solo archivo (salvo dominio.ts)</span>
+│   │
+│   ├── <span class="file">page.tsx</span>                <span class="note">home: grilla + buscador</span>
+│   ├── <span class="file">layout.tsx</span>              <span class="note">layout + anti-flash de tema</span>
+│   └── <span class="file">globals.css</span>             <span class="note">Tailwind + animaciones</span>
+│
+├── <span class="dir">docs/</span>
+│   ├── <span class="file">RULES.md</span>                <span class="note">reglas propias, plantilla, colores, checklist</span>
+│   └── <span class="file">architecture.html</span>       <span class="note">este archivo</span>
+├── <span class="dir">public/</span>
+├── <span class="file">package.json</span>                <span class="note">next fijado sin ^</span>
+├── <span class="file">next.config.ts</span>              <span class="note">CSP frame-ancestors</span>
+├── <span class="file">README.md</span> · <span class="file">README.es.md</span>  <span class="note">vidriera (inglés / español)</span>
+├── <span class="file">CLAUDE.md</span>                   <span class="note">decisiones y su porqué</span>
+├── <span class="file">AGENTS.md</span>                   <span class="note">lo escribe next dev</span>
+└── <span class="file">LICENSE</span>                     <span class="note">MIT</span>
+</pre>
+  </div>
+
+  <h2>Capas dentro de cada herramienta</h2>
+  <div class="panel">
+<pre class="flow"><span class="p">Capa 4</span>  page.tsx            orquesta todo
+<span class="p">Capa 3</span>  estado + handlers   maneja el flujo
+<span class="a">Capa 2</span>  useEffect / store   efectos: fetch, localStorage, rAF
+<span class="g">Capa 1</span>  useMemo + helpers   cálculo puro
+
+el usuario escribe → C4 actualiza el estado → C1 calcula → se vuelve a pintar</pre>
+  </div>
+
+  <h2>Herramientas</h2>
+  <div class="panel">
+    <table>
+      <thead>
+        <tr><th>Ruta</th><th>Qué hace</th><th>Persiste</th><th>Red</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>/regla-de-3</code></td><td>Despeja el 4.º valor</td><td>—</td><td>—</td></tr>
+        <tr><td><code>/porcentaje</code></td><td>Porcentajes, descuentos, aumentos</td><td>—</td><td>—</td></tr>
+        <tr><td><code>/precio-por-unidad</code></td><td>Compara presentaciones por $/L, $/kg, $/u</td><td>—</td><td>—</td></tr>
+        <tr><td><code>/cuotas</code></td><td>Tasa implícita y cuotas vs contado</td><td>—</td><td>—</td></tr>
+        <tr><td><code>/split-cuenta</code></td><td>Divide gastos; consumos y pendientes</td><td>localStorage</td><td>—</td></tr>
+        <tr><td><code>/conversor-unidades</code></td><td>Longitud, peso, temperatura, volumen</td><td>—</td><td>—</td></tr>
+        <tr><td><code>/conversor-monedas</code></td><td>Tipos de cambio en vivo</td><td>—</td><td>exchangerate-api</td></tr>
+        <tr><td><code>/cronometro</code></td><td>Tiempo, vueltas, criterio de mejor vuelta</td><td>—</td><td>—</td></tr>
+        <tr><td><code>/temporizador</code></td><td>Cuenta regresiva con alarma y aviso opcional</td><td>localStorage</td><td>—</td></tr>
+        <tr><td><code>/calculadora-fechas</code></td><td>Días entre fechas, sumas y restas</td><td>—</td><td>—</td></tr>
+        <tr><td><code>/equivalentizador-horarios</code></td><td>Ancla una hora al inicio de tu día</td><td>localStorage</td><td>—</td></tr>
+        <tr><td><code>/zona-horaria</code></td><td>Hora en varias ciudades</td><td>localStorage</td><td>—</td></tr>
+        <tr><td><code>/descontador</code></td><td>Total que baja al sumar; varios contadores</td><td>localStorage</td><td>—</td></tr>
+        <tr><td><code>/contador-palabras</code></td><td>Caracteres, palabras, líneas</td><td>—</td><td>—</td></tr>
+        <tr><td><code>/generador-contrasenas</code></td><td>Contraseñas configurables (sin Telegram, a propósito)</td><td>—</td><td>—</td></tr>
+        <tr><td><code>/sorteo</code></td><td>Elegir al azar, mezclar, equipos</td><td>localStorage</td><td>—</td></tr>
+        <tr><td><code>/generador-nombres</code></td><td>Personas, empresas, conceptos; dominios libres</td><td>localStorage</td><td>RDAP</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="font-size:.8rem;margin:.6rem 0 0">Además, todas salvo el generador de contraseñas pueden mandar su resultado a Telegram.</p>
+  </div>
+
+  <h2>Flujo de datos externos</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>localStorage</h3>
+      <p>Leído con <code>useSyncExternalStore</code>: el servidor renderiza el
+      fallback y el valor guardado aparece al hidratar. Se sincroniza entre
+      pestañas por el evento <code>storage</code>.</p>
+      <ul class="tight">
+        <li><code>useStoredState.ts</code> → sorteo, zona horaria, split, temporizador, generador de nombres, Telegram</li>
+        <li>Store propio → descontador (migra formato viejo), equivalentizador</li>
+        <li>Store propio → ThemeProvider (tema)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Red</h3>
+      <p>Conversor de monedas → <code>exchangerate-api.com</code> al montar.
+      Generador de nombres → servidores RDAP, con cola, caché y timeout
+      (<code>dominio.ts</code>). Si fallan, la página muestra el estado de
+      error y no se rompe.</p>
+    </div>
+    <div class="card">
+      <h3>Telegram</h3>
+      <p>El navegador le pega directo a <code>api.telegram.org</code> (acepta
+      CORS). Token y chat los carga quien usa la app y quedan en su
+      <code>localStorage</code>: nunca en el código ni en el bundle.</p>
+    </div>
+    <div class="card">
+      <h3>Tiempo real</h3>
+      <p>Cronómetro y temporizador usan <code>requestAnimationFrame</code> con
+      <code>performance.now()</code> para no acumular drift. Zona horaria y
+      equivalentizador leen el reloj vía <code>useSyncExternalStore</code>
+      con snapshot por minuto.</p>
+    </div>
+    <div class="card">
+      <h3>Sin dependencias de UI</h3>
+      <p>Íconos SVG inline. La alarma del temporizador se sintetiza con
+      WebAudio (tres beeps de 880&nbsp;Hz), sin archivo de sonido.</p>
+    </div>
+  </div>
+
+  <h2>Home: el buscador</h2>
+  <div class="panel">
+<pre class="flow">app/page.tsx  <span class="note">("use client" para poder filtrar)</span>
+
+tools[] ──┬── title
+          ├── description      →  normalize(NFD, sin acentos)  →  includes(query)
+          └── keywords         <span class="note">← sinónimos: "propina" encuentra Split</span>
+
+atajo <span class="g">/</span> enfoca · <span class="g">Escape</span> limpia · contador "N de M herramientas"</pre>
+  </div>
+
+  <h2>Comandos</h2>
+  <div class="panel">
+<pre class="flow">npm run dev            <span class="note">desarrollo en :3000</span>
+npx tsc --noEmit       <span class="note">tipos</span>
+npm run lint           <span class="note">0 errores, 0 avisos</span>
+npm run build          <span class="note">todas las rutas ○ (Static)</span>
+npm audit              <span class="note">vulnerabilidades de dependencias</span></pre>
+  </div>
+
+</div>
+
+<script>
+  (function () {
+    var clave = "arq-utilidades-tema";
+    var botones = document.querySelectorAll(".tema button");
+    function marcar() {
+      var actual = document.documentElement.getAttribute("data-tema");
+      botones.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.valor === actual)); });
+    }
+    botones.forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.documentElement.setAttribute("data-tema", b.dataset.valor);
+        try { localStorage.setItem(clave, b.dataset.valor); } catch (e) { console.warn("No se pudo guardar el tema:", e); }
+        marcar();
+      });
+    });
+    marcar();
+  })();
+</script>
+</body>
+</html>
